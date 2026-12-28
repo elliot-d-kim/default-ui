@@ -1,0 +1,6 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "default-ui",
+  "homepage": "https://github.com/elliot-d-kim/default-ui",
+  "include": ["design/registry.json"]
+}

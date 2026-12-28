@@ -1,0 +1,366 @@
+/* Motion layer for shadcn/ui. Import once in the theme CSS file, after Tailwind.
+   Change a value here and every component below follows. */
+
+@theme {
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.33, 1, 0.68, 1);
+  --transition-duration-quick: 150ms;
+  --transition-duration-base: 200ms;
+  --transition-duration-slow: 300ms;
+  --transition-duration-travel: 400ms;
+}
+
+:root {
+  --motion-shift: 4px;
+  --motion-blur: 4px;
+  --motion-icon-scale: 0.25;
+  --motion-press-scale: 0.97;
+  --motion-recede-scale: 0.96;
+  --motion-roll: 60%;
+  --motion-size: var(--transition-duration-slow);
+}
+
+/* Keep the fades, which carry meaning. Drop travel, scale, blur and resizing. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-shift: 0px;
+    --motion-blur: 0px;
+    --motion-icon-scale: 1;
+    --motion-press-scale: 1;
+    --motion-recede-scale: 1;
+    --motion-roll: 0%;
+    --motion-size: 0ms;
+  }
+}
+
+/* Press feedback for our own clickable elements. shadcn's Button has its own. */
+@utility press {
+  transition: scale var(--transition-duration-base) ease-out;
+  &:active {
+    scale: var(--motion-press-scale);
+  }
+}
+
+/* components/app/drag.ts. The browser keeps the other way for scrolling. */
+[data-drag] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-drag="x"] {
+  touch-action: pan-y pinch-zoom;
+}
+[data-drag="y"] {
+  touch-action: pan-x pinch-zoom;
+}
+[data-drag][data-held] {
+  cursor: grabbing;
+}
+
+/* components/app/travel.ts. What travels moves over a page that only fades. */
+:root[data-travel]::view-transition-group(travel) {
+  animation-duration: var(--transition-duration-travel);
+  animation-timing-function: var(--ease-enter);
+}
+:root[data-travel]::view-transition-old(root),
+:root[data-travel]::view-transition-new(root),
+:root[data-travel]::view-transition-old(travel),
+:root[data-travel]::view-transition-new(travel) {
+  animation-duration: var(--transition-duration-base);
+}
+
+@layer components {
+  /* components/app/reveal.tsx */
+  .motion-reveal {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--motion-size) var(--ease-enter),
+      visibility var(--motion-size);
+  }
+  .motion-reveal > * {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 4px; /* room for focus rings */
+    transition:
+      opacity var(--transition-duration-base) var(--ease-enter),
+      translate var(--motion-size) var(--ease-enter);
+  }
+  .motion-reveal[data-open="false"] {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition-timing-function: var(--ease-exit);
+  }
+  .motion-reveal[data-open="false"] > * {
+    opacity: 0;
+    transition-duration: var(--transition-duration-quick);
+  }
+  @starting-style {
+    .motion-reveal[data-appear="true"] {
+      grid-template-rows: 0fr;
+    }
+    .motion-reveal[data-appear="true"] > * {
+      opacity: 0;
+      translate: 0 calc(var(--motion-shift) * -1);
+    }
+  }
+
+  /* components/app/swap.tsx */
+  .motion-swap {
+    display: inline-grid;
+    align-items: center;
+    justify-items: center;
+  }
+  .motion-swap > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--transition-duration-base) var(--ease-enter),
+      scale var(--transition-duration-base) var(--ease-enter),
+      translate var(--transition-duration-base) var(--ease-enter),
+      filter var(--transition-duration-base) var(--ease-enter),
+      visibility var(--transition-duration-base);
+  }
+  .motion-swap > [data-active="false"] {
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(var(--motion-blur));
+  }
+  .motion-swap[data-kind="icon"] > [data-active="false"] {
+    scale: var(--motion-icon-scale);
+  }
+  .motion-swap[data-kind="text"] > [data-active="false"] {
+    translate: 0 var(--motion-shift);
+  }
+
+  /* components/app/roll.tsx */
+  .motion-roll {
+    --way: 1;
+    display: inline-flex;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+  }
+  .motion-roll[data-way="down"] {
+    --way: -1;
+  }
+  .motion-roll > [data-digit] {
+    display: grid;
+  }
+  .motion-roll > [data-digit] > * {
+    grid-area: 1 / 1;
+  }
+  .motion-roll [data-roll="in"] {
+    animation: motion-roll-in var(--transition-duration-slow) var(--ease-enter);
+  }
+  .motion-roll [data-roll="out"] {
+    display: flex;
+    justify-content: center;
+    justify-self: center;
+    width: 0; /* so an outgoing wide word never widens the new one */
+    animation: motion-roll-out var(--transition-duration-slow) var(--ease-enter)
+      both;
+  }
+  @keyframes motion-roll-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--way) * var(--motion-roll));
+    }
+  }
+  @keyframes motion-roll-out {
+    to {
+      opacity: 0;
+      translate: 0 calc(var(--way) * var(--motion-roll) * -1);
+    }
+  }
+
+  /* components/app/pull.tsx */
+  .motion-pull {
+    position: relative;
+    overflow: clip;
+  }
+  .motion-pull > [data-slot="pull-behind"] {
+    position: absolute;
+    inset: 0;
+    transition: opacity var(--transition-duration-base) var(--ease-enter);
+  }
+  .motion-pull[data-open="true"] > [data-slot="pull-behind"] {
+    opacity: 0.4;
+  }
+  .motion-pull:has(> [data-past]) > [data-slot="pull-behind"] {
+    opacity: 1;
+  }
+  .motion-pull > [data-word="true"] {
+    display: flex;
+    justify-content: center;
+    padding: calc(var(--spacing) * 6);
+    font-weight: var(--font-weight-medium);
+  }
+  .motion-pull[data-way="up"] > [data-word="true"] {
+    align-items: end;
+  }
+  .motion-pull[data-way="left"] > [data-word="true"] {
+    align-items: center;
+    justify-content: end;
+  }
+  .motion-pull[data-way="right"] > [data-word="true"] {
+    align-items: center;
+    justify-content: start;
+  }
+  .motion-pull > [data-slot="pull-face"] {
+    position: relative;
+    height: 100%;
+  }
+  .motion-pull > [data-slot="pull-face"][data-away="true"] {
+    visibility: hidden;
+  }
+  .motion-pull > [data-slot="pull-face"] > * {
+    height: 100%;
+    outline: none;
+  }
+
+  .motion-pull-button {
+    position: relative;
+    display: inline-grid;
+    border-radius: var(--radius-lg);
+    isolation: isolate;
+  }
+  .motion-pull-button > button {
+    min-height: calc(var(--spacing) * 11);
+    min-width: calc(var(--spacing) * 11);
+    padding-inline: calc(var(--spacing) * 5);
+    border-radius: inherit;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-weight: var(--font-weight-medium);
+    cursor: grab;
+    outline: none;
+    transition:
+      background-color var(--transition-duration-quick) var(--ease-enter),
+      color var(--transition-duration-quick) var(--ease-enter);
+  }
+  .motion-pull-button > button:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+  /* The ring it has to leave. It stays while the button goes. */
+  .motion-pull-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px dashed var(--muted-foreground);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--transition-duration-quick) var(--ease-enter);
+  }
+  .motion-pull-button:has(> :active)::before,
+  .motion-pull-button:has(> [data-held])::before {
+    opacity: 1;
+  }
+  .motion-pull-button > [data-past] {
+    background: var(--destructive);
+    color: var(--background);
+  }
+
+  /* components/app/swipe.tsx */
+  .motion-swipe {
+    position: relative;
+    overflow: clip;
+  }
+  .motion-swipe > [data-slot="swipe-face"] {
+    position: relative;
+    z-index: 1;
+    background: var(--background);
+  }
+  .motion-swipe > [data-slot="swipe-actions"] {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  /* components/app/slide.tsx */
+  .motion-slide {
+    padding: 3px;
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+  }
+  .motion-slide > [role="radiogroup"] {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+  .motion-slide [data-slot="slide-marker"],
+  .motion-slide [data-slot="slide-marker"] + [data-slot="slide-option"] {
+    grid-area: 1 / 1;
+  }
+  .motion-slide [data-slot="slide-marker"] {
+    border-radius: var(--radius-md);
+    background: var(--background);
+    box-shadow: var(--shadow-sm);
+  }
+  .motion-slide [data-slot="slide-option"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--spacing) * 11);
+    border-radius: var(--radius-md);
+    color: var(--muted-foreground);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    outline: none;
+    transition: color var(--transition-duration-quick) var(--ease-enter);
+  }
+  .motion-slide [data-slot="slide-option"][data-near="true"] {
+    color: var(--foreground);
+  }
+  .motion-slide [data-slot="slide-option"]:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+  .dark .motion-slide [data-slot="slide-marker"] {
+    background: color-mix(in oklab, var(--muted), var(--foreground) 22%);
+  }
+
+  /* One thing is held or open, and the rest step back but stay. Put
+     data-recede on the group while it is, and data-on on the one. */
+  .motion-recede > * {
+    transition:
+      opacity var(--transition-duration-slow) var(--ease-enter),
+      scale var(--transition-duration-slow) var(--ease-enter),
+      translate var(--transition-duration-slow) var(--ease-enter);
+  }
+  .motion-recede[data-recede="true"] > :not([data-on="true"]) {
+    opacity: 0.2;
+    scale: var(--motion-recede-scale);
+  }
+
+  /* components/app/reorder.tsx */
+  .motion-reorder {
+    position: relative;
+  }
+  .motion-reorder > li {
+    position: relative;
+    background: var(--background);
+    transition:
+      box-shadow var(--transition-duration-base) var(--ease-enter),
+      background-color var(--transition-duration-base) var(--ease-enter);
+  }
+  .motion-reorder[data-held] > li:not([data-held]) {
+    transition: translate var(--motion-size) var(--ease-enter);
+  }
+  .motion-reorder > li[data-held] {
+    z-index: 1;
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    box-shadow: var(--shadow-md);
+  }
+  .motion-reorder [data-drag] {
+    touch-action: none;
+    cursor: grab;
+  }
+}

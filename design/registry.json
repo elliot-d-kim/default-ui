@@ -1,0 +1,175 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "default-ui",
+      "type": "registry:item",
+      "title": "Default UI",
+      "description": "The default design system's rules for agents, and the lint check that enforces them.",
+      "devDependencies": [
+        "@shadcn/lint",
+        "@typescript-eslint/parser",
+        "eslint"
+      ],
+      "files": [
+        {
+          "path": "design-system.md",
+          "type": "registry:file",
+          "target": "~/.claude/rules/design-system.md"
+        },
+        {
+          "path": "design-system.eslint.mjs",
+          "type": "registry:file",
+          "target": "~/design-system.eslint.mjs"
+        }
+      ],
+      "docs": "Check pages with: npx eslint -c design-system.eslint.mjs ."
+    },
+    {
+      "name": "ui-references",
+      "type": "registry:item",
+      "title": "UI references",
+      "description": "A catalog of saved design references, as a skill for brainstorming a direction or finding inspiration for one part.",
+      "files": [
+        {
+          "path": "ui-references/SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/ui-references/SKILL.md"
+        },
+        {
+          "path": "ui-references/catalog.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/ui-references/catalog.md"
+        }
+      ]
+    },
+    {
+      "name": "default-ui-motion",
+      "type": "registry:item",
+      "title": "Default UI motion",
+      "description": "Opt-in motion system for the default design system: shared speeds, scrolling, gestures and vibration, small pieces, rules on when to use them, and checks that film and drag the real page.",
+      "files": [
+        {
+          "path": "motion/motion.css",
+          "type": "registry:file",
+          "target": "components/app/motion.css"
+        },
+        {
+          "path": "motion/reveal.tsx",
+          "type": "registry:component",
+          "target": "components/app/reveal.tsx"
+        },
+        {
+          "path": "motion/swap.tsx",
+          "type": "registry:component",
+          "target": "components/app/swap.tsx"
+        },
+        {
+          "path": "motion/roll.tsx",
+          "type": "registry:component",
+          "target": "components/app/roll.tsx"
+        },
+        {
+          "path": "motion/roll-canvas.ts",
+          "type": "registry:file",
+          "target": "components/app/roll-canvas.ts"
+        },
+        {
+          "path": "motion/travel.ts",
+          "type": "registry:file",
+          "target": "components/app/travel.ts"
+        },
+        {
+          "path": "motion/feel.ts",
+          "type": "registry:file",
+          "target": "components/app/feel.ts"
+        },
+        {
+          "path": "motion/soft-scroll.ts",
+          "type": "registry:file",
+          "target": "components/app/soft-scroll.ts"
+        },
+        {
+          "path": "motion/regroup.ts",
+          "type": "registry:file",
+          "target": "components/app/regroup.ts"
+        },
+        {
+          "path": "motion/arrive.ts",
+          "type": "registry:file",
+          "target": "components/app/arrive.ts"
+        },
+        {
+          "path": "motion/ready.ts",
+          "type": "registry:file",
+          "target": "components/app/ready.ts"
+        },
+        {
+          "path": "motion/drag.ts",
+          "type": "registry:file",
+          "target": "components/app/drag.ts"
+        },
+        {
+          "path": "motion/pull.tsx",
+          "type": "registry:component",
+          "target": "components/app/pull.tsx"
+        },
+        {
+          "path": "motion/swipe.tsx",
+          "type": "registry:component",
+          "target": "components/app/swipe.tsx"
+        },
+        {
+          "path": "motion/slide.tsx",
+          "type": "registry:component",
+          "target": "components/app/slide.tsx"
+        },
+        {
+          "path": "motion/reorder.tsx",
+          "type": "registry:component",
+          "target": "components/app/reorder.tsx"
+        },
+        {
+          "path": "motion/motion.md",
+          "type": "registry:file",
+          "target": "~/.claude/rules/motion.md"
+        },
+        {
+          "path": "motion/gestures.md",
+          "type": "registry:file",
+          "target": "~/.claude/rules/gestures.md"
+        },
+        {
+          "path": "motion/motion.eslint.mjs",
+          "type": "registry:file",
+          "target": "~/motion.eslint.mjs"
+        },
+        {
+          "path": "motion/drag-check.mjs",
+          "type": "registry:file",
+          "target": "~/drag-check.mjs"
+        },
+        {
+          "path": "motion/motion-check.mjs",
+          "type": "registry:file",
+          "target": "~/motion-check.mjs"
+        }
+      ],
+      "docs": "Import components/app/motion.css in the theme CSS file, after Tailwind. Check with: npx eslint -c motion.eslint.mjs . then node motion-check.mjs <url> and node drag-check.mjs <url>"
+    },
+    {
+      "name": "default-ui-haptics",
+      "type": "registry:item",
+      "title": "Default UI haptics for Android",
+      "description": "Vibration for an Android app, by what happened: six taps, six reminder patterns, one buzz for each thing the hand does. Goes with default-ui-motion.",
+      "files": [
+        {
+          "path": "motion/android/Haptics.kt",
+          "type": "registry:file",
+          "target": "~/android/Haptics.kt"
+        }
+      ],
+      "docs": "Move Haptics.kt into the app's package and change its first line. Add the VIBRATE permission. When to use each is in .claude/rules/gestures.md"
+    }
+  ]
+}
